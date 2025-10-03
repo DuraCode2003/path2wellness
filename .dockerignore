@@ -1,0 +1,23 @@
+# General
+.git
+node_modules
+**/node_modules
+.DS_Store
+npm-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+
+# Env and logs
+.env
+*.log
+logs/
+
+# Docker artifacts
+Dockerfile
+docker-compose.yml
+
+# Build outputs
+**/dist
+**/build
+**/.next
+**/.cache
