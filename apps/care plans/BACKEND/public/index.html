@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Path2Wellness - Care Management Demo</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #e2e8f0; }
+    header { padding: 16px 24px; background: #111827; border-bottom: 1px solid #1f2937; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: .5px; }
+    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; padding: 16px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 16px; }
+    .card h2 { font-size: 16px; margin: 0 0 12px; }
+    .row { display: grid; gap: 8px; margin-bottom: 8px; }
+    input, select, textarea { background: #0b1220; border: 1px solid #263149; color: #e2e8f0; padding: 8px 10px; border-radius: 8px; width: 100%; }
+    textarea { min-height: 64px; }
+    button { background: #2563eb; color: white; border: 0; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+    button.secondary { background: #334155; }
+    .log { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #0b1220; border: 1px solid #263149; border-radius: 8px; padding: 12px; height: 160px; overflow: auto; }
+    small { color: #94a3b8; }
+    .pill { display:inline-block; padding: 2px 8px; border-radius:999px; background:#082f49; color:#93c5fd; font-size:12px; margin-left:8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Path2Wellness Demo <span class="pill">Pre & Post Care Management</span></h1>
+    <div>
+      <button id="btnHealth" class="secondary">Health</button>
+      <button id="btnClear" class="secondary">Clear Log</button>
+    </div>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Demo Setup</h2>
+      <div class="row">
+        <label>Patient Name
+          <input id="patientName" value="Patient One" />
+        </label>
+      </div>
+      <div class="row">
+        <label>Doctor Name
+          <input id="doctorName" value="Dr. Smith" />
+        </label>
+      </div>
+      <button id="btnSeed">Seed Users</button>
+      <small>Creates demo patient, doctor, and admin users.</small>
+      <div class="row" style="margin-top:8px">
+        <label>Patient ID
+          <input id="patientId" placeholder="Set by seeding" />
+        </label>
+      </div>
+      <div class="row">
+        <label>Doctor ID
+          <input id="doctorId" placeholder="Set by seeding" />
+        </label>
+      </div>
+      <div class="row">
+        <label>Admin ID
+          <input id="adminId" placeholder="Set by seeding" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Create Care Plan (Doctor)</h2>
+      <div class="row"><label>Title <input id="cpTitle" value="ENT Post-Surgery Recovery" /></label></div>
+      <div class="row"><label>Department
+        <select id="cpDept">
+          <option>ENT</option>
+          <option>Gynecology</option>
+          <option selected>General</option>
+        </select>
+      </label></div>
+      <div class="row"><label>Instructions <textarea id="cpInstr">Rest, hydration, avoid strenuous activity.</textarea></label></div>
+      <div class="row"><label>Prescriptions (comma separated) <input id="cpRx" value="Ibuprofen 200mg, Saline spray" /></label></div>
+      <div class="row"><label>Follow Ups (comma separated) <input id="cpFU" value="Day 7 checkup, Day 21 ENT" /></label></div>
+      <div class="row"><label>Lifestyle (comma separated) <input id="cpLife" value="No smoking, Soft diet" /></label></div>
+      <button id="btnCreateCP">Create Care Plan</button>
+      <div class="row" style="margin-top:8px"><label>Care Plan ID <input id="carePlanId" placeholder="Set after creation" /></label></div>
+    </section>
+
+    <section class="card">
+      <h2>Patient Actions</h2>
+      <div class="row"><button id="btnListCP" class="secondary">List My Care Plans</button></div>
+      <div class="row"><label>Pain Level (0-10) <input id="fbPain" type="number" min="0" max="10" value="3" /></label></div>
+      <div class="row"><label>Side Effects <input id="fbSide" value="Mild dizziness" /></label></div>
+      <div class="row"><label>Notes <textarea id="fbNotes">Feeling better each day.</textarea></label></div>
+      <div class="row"><label>Metrics (JSON) <textarea id="fbMetrics">{"bp":"120/80","temp":98.6}</textarea></label></div>
+      <button id="btnFeedback">Submit Feedback</button>
+      <hr />
+      <div class="row"><label>Symptom Description <input id="symDesc" value="Nasal congestion" /></label></div>
+      <div class="row"><label>Severity
+        <select id="symSev">
+          <option>mild</option>
+          <option>moderate</option>
+          <option>severe</option>
+        </select>
+      </label></div>
+      <button id="btnSymptom">Report Symptom</button>
+      <hr />
+      <div class="row"><label>Note Content <textarea id="noteContent">Day 3: Walked 20 minutes.</textarea></label></div>
+      <button id="btnNote">Add Note</button>
+    </section>
+
+    <section class="card">
+      <h2>Doctor/Admin</h2>
+      <div class="row"><button id="btnOverview" class="secondary">Doctor: Patient Overview</button></div>
+      <div class="row"><label>New Status
+        <select id="cpStatus">
+          <option>Active</option>
+          <option>Completed</option>
+          <option>Cancelled</option>
+        </select>
+      </label></div>
+      <button id="btnStatus">Update Status</button>
+      <div class="row"><button id="btnArchive" class="secondary">Archive Plan</button></div>
+      <div class="row"><button id="btnAssign" class="secondary">Admin: Assign Doctor</button></div>
+      <div class="row"><button id="btnTemplates" class="secondary">Admin: Approve Template</button></div>
+      <div class="row"><button id="btnAllPlans" class="secondary">Admin: List All Care Plans</button></div>
+      <div class="row"><button id="btnAudit" class="secondary">Admin: Audit Logs</button></div>
+    </section>
+
+    <section class="card" style="grid-column: 1 / -1;">
+      <h2>Log</h2>
+      <div id="log" class="log"></div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const log = (msg, data) => {
+      const el = $("log");
+      const line = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      el.textContent = line + (data ? `\n${JSON.stringify(data, null, 2)}` : '') + '\n\n' + el.textContent;
+    };
+    const api = async (path, opts = {}) => {
+      const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      return res.json();
+    };
+
+    // Buttons
+    $("btnHealth").onclick = async () => {
+      try { log('Health', await api('/api/health')); } catch(e){ log('Health error', {error:e.message}); }
+    };
+    $("btnClear").onclick = () => { $("log").textContent = ''; };
+
+    $("btnSeed").onclick = async () => {
+      try {
+        const data = await api('/api/demo/seed-users', { method: 'POST', body: JSON.stringify({ patientName: $("patientName").value, doctorName: $("doctorName").value })});
+        $("patientId").value = data.patient._id; $("doctorId").value = data.doctor._id; $("adminId").value = data.admin._id;
+        log('Seeded users', data);
+      } catch(e){ log('Seed error', {error:e.message}); }
+    };
+
+    $("btnCreateCP").onclick = async () => {
+      try {
+        const body = {
+          doctorId: $("doctorId").value,
+          patientId: $("patientId").value,
+          title: $("cpTitle").value,
+          department: $("cpDept").value,
+          instructions: $("cpInstr").value,
+          prescriptions: $("cpRx").value.split(',').map(s=>s.trim()).filter(Boolean),
+          followUps: $("cpFU").value.split(',').map(s=>s.trim()).filter(Boolean),
+          lifestyle: $("cpLife").value.split(',').map(s=>s.trim()).filter(Boolean),
+        };
+        const data = await api('/api/careplans', { method: 'POST', body: JSON.stringify(body) });
+        $("carePlanId").value = data._id;
+        log('Care plan created', data);
+      } catch(e){ log('Create care plan error', {error:e.message}); }
+    };
+
+    $("btnListCP").onclick = async () => {
+      try {
+        const pid = $("patientId").value; if(!pid) return alert('Set patientId first');
+        const data = await api(`/api/patient/${pid}/careplans`);
+        log('Patient care plans', data);
+        if (data?.[0]?._id) $("carePlanId").value = data[0]._id;
+      } catch(e){ log('List plans error', {error:e.message}); }
+    };
+
+    $("btnFeedback").onclick = async () => {
+      try {
+        const pid = $("patientId").value; const cpid = $("carePlanId").value; if(!pid||!cpid) return alert('Set patient and care plan IDs');
+        const metrics = (()=>{ try { return JSON.parse($("fbMetrics").value||'{}'); } catch { return {}; } })();
+        const body = { patientId: pid, painLevel: Number($("fbPain").value), sideEffects: $("fbSide").value, notes: $("fbNotes").value, metrics };
+        const data = await api(`/api/careplans/${cpid}/feedback`, { method: 'POST', body: JSON.stringify(body) });
+        log('Feedback submitted', data);
+      } catch(e){ log('Feedback error', {error:e.message}); }
+    };
+
+    $("btnSymptom").onclick = async () => {
+      try {
+        const pid = $("patientId").value; const cpid = $("carePlanId").value; if(!pid||!cpid) return alert('Set patient and care plan IDs');
+        const body = { patientId: pid, description: $("symDesc").value, severity: $("symSev").value };
+        const data = await api(`/api/careplans/${cpid}/symptoms`, { method: 'POST', body: JSON.stringify(body) });
+        log('Symptom reported', data);
+      } catch(e){ log('Symptom error', {error:e.message}); }
+    };
+
+    $("btnNote").onclick = async () => {
+      try {
+        const pid = $("patientId").value; const cpid = $("carePlanId").value; if(!pid||!cpid) return alert('Set patient and care plan IDs');
+        const body = { patientId: pid, content: $("noteContent").value, uploadedReports: [] };
+        const data = await api(`/api/careplans/${cpid}/notes`, { method: 'POST', body: JSON.stringify(body) });
+        log('Note added', data);
+      } catch(e){ log('Note error', {error:e.message}); }
+    };
+
+    $("btnOverview").onclick = async () => {
+      try {
+        const did = $("doctorId").value; const pid = $("patientId").value; if(!did||!pid) return alert('Set doctor and patient IDs');
+        const data = await api(`/api/doctor/${did}/patient/${pid}/overview`);
+        log('Doctor overview', data);
+      } catch(e){ log('Overview error', {error:e.message}); }
+    };
+
+    $("btnStatus").onclick = async () => {
+      try {
+        const did = $("doctorId").value; const cpid = $("carePlanId").value; if(!did||!cpid) return alert('Set doctor and care plan IDs');
+        const body = { actorId: did, status: $("cpStatus").value };
+        const data = await api(`/api/careplans/${cpid}/status`, { method: 'PATCH', body: JSON.stringify(body) });
+        log('Status updated', data);
+      } catch(e){ log('Status error', {error:e.message}); }
+    };
+
+    $("btnArchive").onclick = async () => {
+      try {
+        const did = $("doctorId").value; const cpid = $("carePlanId").value; if(!did||!cpid) return alert('Set doctor and care plan IDs');
+        const data = await api(`/api/careplans/${cpid}/archive`, { method: 'PATCH', body: JSON.stringify({ actorId: did }) });
+        log('Archived plan', data);
+      } catch(e){ log('Archive error', {error:e.message}); }
+    };
+
+    $("btnAssign").onclick = async () => {
+      try {
+        const aid = $("adminId").value; const did = $("doctorId").value; const cpid = $("carePlanId").value; if(!aid||!did||!cpid) return alert('Set admin, doctor, care plan IDs');
+        const data = await api('/api/admin/assign', { method: 'POST', body: JSON.stringify({ adminId: aid, doctorId: did, carePlanId: cpid }) });
+        log('Admin assigned doctor', data);
+      } catch(e){ log('Assign error', {error:e.message}); }
+    };
+
+    $("btnTemplates").onclick = async () => {
+      try {
+        const aid = $("adminId").value; const dept = $("cpDept").value; const name = $("cpTitle").value;
+        const data = await api('/api/admin/templates/approve', { method: 'POST', body: JSON.stringify({ adminId: aid, department: dept, templateName: name }) });
+        log('Template approved', data);
+      } catch(e){ log('Template error', {error:e.message}); }
+    };
+
+    $("btnAllPlans").onclick = async () => {
+      try { log('All plans', await api('/api/admin/careplans')); } catch(e){ log('All plans error', {error:e.message}); }
+    };
+    $("btnAudit").onclick = async () => {
+      try { log('Audit logs', await api('/api/admin/audit')); } catch(e){ log('Audit error', {error:e.message}); }
+    };
+  </script>
+</body>
+</html>
